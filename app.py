@@ -106,11 +106,22 @@ def as_probabilities(raw_output):
     exp_values = np.exp(output - np.max(output, axis=1, keepdims=True))
     return exp_values / np.sum(exp_values, axis=1, keepdims=True)
 
-
 def predict_image(image: Image.Image, model):
     batch = preprocess_pil(image, model)
+
+    st.write("Input shape:", batch.shape)
+    st.write("Input minimum:", float(batch.min()))
+    st.write("Input maximum:", float(batch.max()))
+
     raw = model.predict(batch, verbose=0)
-    return as_probabilities(raw)[0]
+
+    st.write("Raw model output:", raw)
+
+    probabilities = as_probabilities(raw)[0]
+
+    st.write("Processed class scores:", probabilities)
+
+    return probabilities
 
 
 def lime_predict(batch_images, model):
