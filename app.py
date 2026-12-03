@@ -65,7 +65,11 @@ st.markdown("""
 # LOAD MODEL
 # ==========================================
 
-model = tf.keras.models.load_model("dr_model.keras")
+@st.cache_resource
+def load_dr_model():
+    return tf.keras.models.load_model("aptos_efficientnet_final.keras")
+
+model = load_dr_model()
 
 classes = [
     "No DR",
@@ -103,13 +107,13 @@ with st.sidebar:
     st.subheader("🗂️ Dataset")
 
     st.write(
-        "RetinaMNIST dataset"
+        "APTOS 2019 Blindness Detection dataset"
     )
 
     st.subheader("🤖 AI Model")
 
     st.write(
-        "Convolutional Neural Network (CNN)"
+        "EfficientNetB0 (Transfer Learning)"
     )
 
     st.subheader("🧠 Explainability")
@@ -124,8 +128,8 @@ with st.sidebar:
     st.subheader("⚙️ Technologies")
 
     st.write("• Python")
-    st.write("• TensorFlow / CNN")
-    st.write("• RetinaMNIST Dataset")
+    st.write("• TensorFlow / EfficientNetB0")
+    st.write("• APTOS 2019 Dataset")
     st.write("• LIME Explainable AI")
     st.write("• Streamlit")
 
@@ -259,7 +263,7 @@ if uploaded_file is not None:
     # --------------------------------------
 
     processed_image = image.resize(
-        (128, 128)
+        (224, 224)
     )
 
 
@@ -272,13 +276,8 @@ if uploaded_file is not None:
     ).astype("float32")
 
 
-    # --------------------------------------
-    # Normalize
-    # --------------------------------------
-
-    image_normalized = (
-        image_array / 255.0
-    )
+    # EfficientNetB0 includes its own input rescaling layer.
+    # Keep pixel values in the 0-255 range, matching training.
 
 
     # --------------------------------------
@@ -286,7 +285,7 @@ if uploaded_file is not None:
     # --------------------------------------
 
     model_input = np.expand_dims(
-        image_normalized,
+        image_array,
         axis=0
     )
 
@@ -394,9 +393,8 @@ if uploaded_file is not None:
 
         def predict_fn(images):
 
-            images = np.array(
-                images
-            ).astype("float32") / 255.0
+            # Match the APTOS training pipeline: raw pixel values (0-255).
+            images = np.array(images).astype("float32")
 
             return model.predict(
                 images,
@@ -515,5 +513,5 @@ if uploaded_file is not None:
     # ======================================
 
     st.success(
-        "✅ Prediction and LIME explanation completed!"
+        "✅ Model output and LIME visualization generated for this research demonstration."
     )
